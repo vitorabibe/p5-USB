@@ -314,8 +314,6 @@ module USBHost (
               retry_count <= retry_count + 8'h1;
               timeout_count <= 16'h0;
             end
-            // FIX: If it is a CRC error, we do NOT reset the timeout. 
-            // We ignore the corrupted packet and let the timeout occur naturally.
             rx_packet_valid <= 1'b0;
           end else if (timeout_count >= `TIMEOUT) begin
             retry_count <= retry_count + 8'h1;
@@ -346,7 +344,6 @@ module USBHost (
               retry_count <= retry_count + 8'h1;
               timeout_count <= 16'h0;
             end
-            // FIX: Ignore unknown/garbled handshake packets and allow timeout
             rx_packet_valid <= 1'b0;
           end else if (timeout_count >= `TIMEOUT) begin
             retry_count <= retry_count + 8'h1;
@@ -675,8 +672,6 @@ module USBHost (
             if (retry_count >= `TX_RETRIES) proto_next = PROTO_ERROR;
             else proto_next = PROTO_SEND_TOKEN;
           end else begin
-            // FIX: If data is corrupted (rx_crc_error), ignore it. 
-            // Stay in PROTO_WAIT_DATA until the timeout expires.
             proto_next = PROTO_WAIT_DATA;
           end
         end else if (timeout_count >= `TIMEOUT) begin
@@ -702,8 +697,6 @@ module USBHost (
             if (retry_count >= `TX_RETRIES) proto_next = PROTO_ERROR;
             else proto_next = PROTO_SEND_TOKEN;
           end else begin
-            // FIX: If the handshake response is garbled, ignore it.
-            // Stay in PROTO_WAIT_ACK until timeout expires.
             proto_next = PROTO_WAIT_ACK;
           end
         end else if (timeout_count >= `TIMEOUT) begin
